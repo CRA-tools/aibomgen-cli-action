@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Security
 
 - The downloaded aibomgen-cli archive is now verified by default. The action checks the Sigstore signature on the release's `checksums.txt`, which must come from aibomgen-cli's release workflow for the requested tag, and checks that the archive's SHA-256 matches its entry. Any failure stops the action. `aibomgen-sha256` is now an additional pin, and the only way to use a release from before signing (v0.2.1 and older).
+- Updated all dependencies, which fixes known advisories in the bundled `undici`, `fast-xml-parser` and `cross-spawn`.
 
 ### Fixed
 
