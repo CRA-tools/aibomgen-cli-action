@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Each release names the default aibomgen-cli version it runs.
+
+## [Unreleased]
+
+### Added
+
+- Security policy, maintainers, contributing guide, code of conduct, issue and pull request templates, and this changelog.
+
+### Changed
+
+- The licence in `package.json` is now `AGPL-3.0-only`, matching `LICENSE`.
+
+## [1.0.0]
+
+First major release, built on [aibomgen-cli v0.3.0](https://github.com/idlab-discover/aibomgen-cli/releases/tag/v0.3.0).
+
+### Added
+
+- aibomgen-cli v0.3.0 is the default CLI version. AIBOMs are written as `*.aibom.cdx.json` or `*.aibom.cdx.xml`.
+- `validate-fail-severity`: strict validation fails the build on Hub security findings at or above `critical`, `high`, `medium` (the default), `low` or `info`.
+- Reference DevSecOps pipeline (Syft SBOM, scan, validate, merge, Sigstore signing, artifacts and product release assets), a security gate that must block a model with a critical finding, and a scheduled refresh of security findings with `vuln-scan`.
+- Multiple input files for `validate` and `vuln-scan`.
+
+### Changed
+
+- `hf-token` is passed to the CLI as `HF_TOKEN` instead of a command-line flag.
+- A failing command shows the CLI's error output in the step error.
+- Release-asset upload handles releases with more than 30 assets.
+
+### Removed
+
+- `format: auto`. `format` accepts `json` (default) or `xml`, and only applies to `scan` and `generate`.
+- `output-file`. `scan` and `generate` write to `dist/`; `merge` uses `merge-output-file`.
+- `validate-check-model-card`, `completeness-plain-summary`, `vuln-scan-no-preview`, `vuln-scan-output-format`, `aibom-artifact-match`, `aibom-artifact-match-mode` and `release-ref-prefix`.
+- The `download-aibomgen` sub-action. Use `command: download`.
+- Building aibomgen-cli from a GitHub archive URL. `aibomgen-version` must be a release tag.
+
+[Unreleased]: https://github.com/CRA-tools/aibomgen-cli-action/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/CRA-tools/aibomgen-cli-action/releases/tag/v1.0.0

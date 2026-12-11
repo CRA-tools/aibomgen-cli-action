@@ -1,5 +1,10 @@
 # AIBoMGen CLI: GitHub Action
 
+[![CI](https://github.com/CRA-tools/aibomgen-cli-action/actions/workflows/ci.yml/badge.svg)](https://github.com/CRA-tools/aibomgen-cli-action/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/CRA-tools/aibomgen-cli-action/badge)](https://scorecard.dev/viewer/?uri=github.com/CRA-tools/aibomgen-cli-action)
+[![Release](https://img.shields.io/github/v/release/CRA-tools/aibomgen-cli-action)](https://github.com/CRA-tools/aibomgen-cli-action/releases/latest)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+
 A GitHub Action wrapper for [aibomgen-cli](https://github.com/idlab-discover/aibomgen-cli) that supports the non-interactive CI workflows for generating, validating, enriching, and merging AIBOM data.
 
 ## AIBoMGen Ecosystem
@@ -9,7 +14,7 @@ This repository is part of the broader AIBoMGen ecosystem for generating, analyz
 | Repository | Purpose |
 |---|---|
 | [AIBoMGen CLI](https://github.com/idlab-discover/aibomgen-cli) | Command-line tool for generating AIBOMs from source code and ML artifacts |
-| [AIBoMGen CLI Action](https://github.com/CRA-tools/AIBoMGen-cli-action) | GitHub Action for automated AIBOM generation in CI/CD pipelines |
+| [AIBoMGen CLI Action](https://github.com/CRA-tools/aibomgen-cli-action) | GitHub Action for automated AIBOM generation in CI/CD pipelines |
 | [AIBoMGen CLI Dashboard](https://github.com/CRA-tools/aibomgen-cli-dashboard) | Demo dashboard using [AIBoMGen CLI](https://github.com/idlab-discover/aibomgen-cli) |
 | [AIBoMGen](https://github.com/idlab-discover/AIBoMGen) | Proof of concept research repository |
 | [AIBoMGen Experiments](https://github.com/idlab-discover/AIBoMGen-experiments) | Experimental evaluations of [AIBoMGen](https://github.com/idlab-discover/AIBoMGen)|
@@ -26,7 +31,17 @@ The action is command-based. Each `command` runs one [aibomgen-cli](https://gith
 - `merge`: merge AIBOMs into an SBOM from any generator
 - `download`: only install the CLI and output its path as `cmd`
 
-All inputs and their defaults are listed in [action.yml](./action.yml). The examples use the `@v1` tag; for the strongest supply-chain guarantee, pin a full commit SHA instead.
+All inputs and their defaults are listed in [action.yml](./action.yml).
+
+### Pin by commit SHA
+
+The examples use the `@v1` tag, which moves to each new `v1.x.y` release. To harden your workflow, pin the full commit SHA of a release and keep the version as a comment:
+
+```yaml
+- uses: CRA-tools/aibomgen-cli-action@<sha> # v1.x.y
+```
+
+Dependabot (`package-ecosystem: github-actions`) keeps SHA pins up to date and reads the version from the comment.
 
 ### Reference pipeline
 
@@ -175,16 +190,9 @@ npm run all
 - `aibomgen-sha256` verifies the downloaded release archive.
 - `hf-token` is passed to the CLI as the `HF_TOKEN` environment variable and masked in logs.
 
-## Contact
+## Maintainers
 
-For inquiries, feel free to reach out
-
-Maintained by:
-
-Wiebe Vandendriessche  
-[wiebe.vandendriessche@ugent.be](mailto:wiebe.vandendriessche@ugent.be)  
-[LinkedIn](https://www.linkedin.com/in/wiebe-vandendriessche/?locale=en_US)  
-[DISCOVER: IDLab, Ghent University – imec](https://idlab.ugent.be/research-teams/discover).
+Maintained by Wiebe Vandendriessche ([@wiebe-vandendriessche](https://github.com/wiebe-vandendriessche)), [DISCOVER: IDLab, Ghent University - imec](https://idlab.ugent.be/research-teams/discover). Contact: [wiebe.vandendriessche@ugent.be](mailto:wiebe.vandendriessche@ugent.be), [LinkedIn](https://www.linkedin.com/in/wiebe-vandendriessche/?locale=en_US). See [MAINTAINERS.md](MAINTAINERS.md). For questions, open an issue; report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
