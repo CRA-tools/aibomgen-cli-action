@@ -84,7 +84,7 @@ inputs:
 
   hf-mode:
     required: false
-    description: "Hugging Face metadata mode for scan/generate: online or dummy"
+    description: "Hugging Face metadata mode for scan/generate: online, or dummy (offline, scan only: ignores scan-input and writes the CLI's built-in dummy AIBOM)"
     default: "online"
 
   hf-timeout:

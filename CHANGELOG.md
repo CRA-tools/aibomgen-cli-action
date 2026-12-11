@@ -4,9 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- `hf-mode: dummy` works with `command: scan`. The action no longer passes `--input`, which the CLI refuses in dummy mode, and the CLI writes its built-in offline AIBOM.
+
 ### Added
 
 - Security policy, maintainers, contributing guide, code of conduct, issue and pull request templates, and this changelog.
+- Tests for input parsing, release asset naming per platform, argument handling, and artifact and release uploads; a coverage floor in CI.
+- CI smoke test of the bundled action: an offline `scan`, `validate` and `completeness` run.
 
 ### Changed
 

@@ -87,10 +87,14 @@ function parseNumberInput(
   }
   const value = Number(raw);
   if (Number.isNaN(value) || (integer && !Number.isInteger(value))) {
-    throw new Error(`Input '${name}' must be ${integer ? "an integer" : "a number"}, got '${raw}'.`);
+    throw new Error(
+      `Input '${name}' must be ${integer ? "an integer" : "a number"}, got '${raw}'.`,
+    );
   }
   if ((min !== undefined && value < min) || (max !== undefined && value > max)) {
-    throw new Error(`Input '${name}' must be between ${min ?? "-∞"} and ${max ?? "∞"}, got '${raw}'.`);
+    throw new Error(
+      `Input '${name}' must be between ${min ?? "-∞"} and ${max ?? "∞"}, got '${raw}'.`,
+    );
   }
   return value;
 }
@@ -131,11 +135,15 @@ function requireInput(name: string, command: AIBoMGenCommand, getInput: InputGet
   return requireListInput(name, command, getInput)[0];
 }
 
-function getReleaseAssetName(version: string): string {
-  const platform = { win32: "windows" }[process.platform as string] ?? process.platform;
-  const arch = { x64: "amd64" }[os.arch() as string] ?? os.arch();
-  const ext = process.platform === "win32" ? "zip" : "tar.gz";
-  return `${BINARY_NAME}_${version.replace(/^v/, "")}_${platform}_${arch}.${ext}`;
+function getReleaseAssetName(
+  version: string,
+  platform: string = process.platform,
+  arch: string = os.arch(),
+): string {
+  const ext = platform === "win32" ? "zip" : "tar.gz";
+  const goos = { win32: "windows" }[platform] ?? platform;
+  const goarch = { x64: "amd64" }[arch] ?? arch;
+  return `${BINARY_NAME}_${version.replace(/^v/, "")}_${goos}_${goarch}.${ext}`;
 }
 
 async function downloadAIBoMGen(version: string): Promise<string> {
@@ -147,12 +155,16 @@ async function downloadAIBoMGen(version: string): Promise<string> {
   if (expectedSha256) {
     const hash = createHash("sha256").update(fs.readFileSync(downloadPath)).digest("hex");
     if (hash !== expectedSha256) {
-      throw new Error(`SHA256 mismatch for downloaded aibomgen-cli archive. Expected ${expectedSha256}, got ${hash}.`);
+      throw new Error(
+        `SHA256 mismatch for downloaded aibomgen-cli archive. Expected ${expectedSha256}, got ${hash}.`,
+      );
     }
   }
 
   const extractedDir =
-    process.platform === "win32" ? await cache.extractZip(downloadPath) : await cache.extractTar(downloadPath);
+    process.platform === "win32"
+      ? await cache.extractZip(downloadPath)
+      : await cache.extractTar(downloadPath);
   return path.join(extractedDir, BINARY_NAME + exeSuffix);
 }
 
@@ -199,7 +211,11 @@ function buildCommandArgs(
   }
 
   const env: Record<string, string> = hfToken ? { HF_TOKEN: hfToken } : {};
-  const globalArgs = ["--no-input", ...LOG_LEVEL_ARGS[logLevel], ...(configFile ? ["--config", configFile] : [])];
+  const globalArgs = [
+    "--no-input",
+    ...LOG_LEVEL_ARGS[logLevel],
+    ...(configFile ? ["--config", configFile] : []),
+  ];
   const specArgs = specVersion ? ["--spec", specVersion] : [];
   const timeoutArgs = hfTimeout > 0 ? ["--hf-timeout", String(hfTimeout)] : [];
   const run = (...argsList: string[][]) => argsList.map((args) => [...globalArgs, ...args]);
@@ -207,15 +223,22 @@ function buildCommandArgs(
   switch (command) {
     case "scan":
     case "generate": {
+      const hfMode = parseEnumInput("hf-mode", HF_MODES, "online", getInput);
+      // Dummy mode writes the CLI's built-in offline AIBOM; the CLI refuses it together with --input.
       const target =
         command === "scan"
-          ? ["scan", "--input", getInput("scan-input").trim() || "."]
+          ? [
+              "scan",
+              ...(hfMode === "dummy" ? [] : ["--input", getInput("scan-input").trim() || "."]),
+            ]
           : [
               "generate",
-              ...requireListInput("generate-model-ids", command, getInput).flatMap((id) => ["--model-id", id]),
+              ...requireListInput("generate-model-ids", command, getInput).flatMap((id) => [
+                "--model-id",
+                id,
+              ]),
             ];
       const format = parseEnumInput("format", FORMATS, "json", getInput);
-      const hfMode = parseEnumInput("hf-mode", HF_MODES, "online", getInput);
       const noSecurityScan = parseBooleanInput("no-security-scan", false, getInput);
 
       return {
@@ -254,7 +277,11 @@ function buildCommandArgs(
 
     case "completeness":
       return {
-        argsList: run(["completeness", "--input", requireInput("completeness-input", command, getInput)]),
+        argsList: run([
+          "completeness",
+          "--input",
+          requireInput("completeness-input", command, getInput),
+        ]),
         env,
         outputFiles: [],
       };
@@ -266,7 +293,9 @@ function buildCommandArgs(
       const flags = enrich ? ["--enrich", "--yes", ...specArgs] : [];
 
       return {
-        argsList: run(...inputFiles.map((f) => ["vuln-scan", "--input", f, ...flags, ...timeoutArgs])),
+        argsList: run(
+          ...inputFiles.map((f) => ["vuln-scan", "--input", f, ...flags, ...timeoutArgs]),
+        ),
         env,
         outputFiles: enrich ? inputFiles : [],
       };
@@ -303,6 +332,8 @@ export const __test = {
   getArtifactName,
   getArtifactRootDir,
   getReleaseAssetName,
+  parseListInput,
+  requireListInput,
 };
 
 async function runCliCommand(command: AIBoMGenCommand): Promise<string[]> {
@@ -320,7 +351,9 @@ async function runCliCommand(command: AIBoMGenCommand): Promise<string[]> {
     );
 
     if (exitCode !== 0) {
-      throw new Error(`aibomgen-cli ${command} failed with exit code ${exitCode}.\n${stderr.join("").slice(-4000)}`);
+      throw new Error(
+        `aibomgen-cli ${command} failed with exit code ${exitCode}.\n${stderr.join("").slice(-4000)}`,
+      );
     }
   }
 
@@ -342,7 +375,11 @@ async function uploadAIBomArtifact(command: AIBoMGenCommand, filePaths: string[]
     return;
   }
 
-  const retention = parseNumberInput("upload-artifact-retention", actionInput, { min: 0, max: 90, integer: true });
+  const retention = parseNumberInput("upload-artifact-retention", actionInput, {
+    min: 0,
+    max: 90,
+    integer: true,
+  });
   const client = getClient(github.context.repo, core.getInput("github-token"));
 
   core.info(dashWrap("Uploading workflow artifact"));

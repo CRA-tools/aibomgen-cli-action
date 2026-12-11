@@ -178,16 +178,18 @@ permissions:
 
 ### Local validation
 
-Run the same checks as CI before opening a PR:
+Run the same checks as CI before opening a PR, see [CONTRIBUTING.md](CONTRIBUTING.md):
 
 ```bash
 npm run all
+npm run test:coverage
 ```
 
 ### Notes
 
 - The default CLI version is `v0.3.0` (`aibomgen-version`).
 - `aibomgen-sha256` verifies the downloaded release archive.
+- `hf-mode: dummy` runs `scan` offline: it ignores `scan-input` and writes the CLI's built-in dummy AIBOM, which is useful to test a workflow.
 - `hf-token` is passed to the CLI as the `HF_TOKEN` environment variable and masked in logs.
 
 ## Maintainers

@@ -31,7 +31,17 @@ jobs:
       - run: npm run build
       - run: npm run format-check
       - run: npm run lint
-      - run: npm test
+      - name: Tests with coverage
+        shell: bash # pipefail, so failing tests fail the step
+        run: npm run test:coverage | tee test-output.txt
+
+      - name: Coverage summary
+        run: |
+          {
+            echo '```'
+            sed -n '/start of coverage report/,/end of coverage report/p' test-output.txt | sed 's/^ℹ //'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run package
 
       - name: Ensure dist is up to date
@@ -57,3 +67,25 @@ jobs:
         env:
           CMD: ${{ steps.download.outputs.cmd }}
         run: '"$CMD" version'
+
+      # Offline: dummy mode writes the CLI's built-in AIBOM without calling Hugging Face.
+      - name: Scan in dummy mode
+        id: scan
+        uses: ./
+        with:
+          command: scan
+          hf-mode: dummy
+          upload-artifact: "false"
+          upload-release-assets: "false"
+
+      - name: Validate the dummy AIBOM
+        uses: ./
+        with:
+          command: validate
+          validate-input: ${{ steps.scan.outputs.written-files }}
+
+      - name: Completeness of the dummy AIBOM
+        uses: ./
+        with:
+          command: completeness
+          completeness-input: ${{ steps.scan.outputs.written-files }}

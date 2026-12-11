@@ -98925,10 +98925,14 @@ function parseNumberInput(name, getInput2, { min, max, integer = false } = {}) {
   }
   const value = Number(raw);
   if (Number.isNaN(value) || integer && !Number.isInteger(value)) {
-    throw new Error(`Input '${name}' must be ${integer ? "an integer" : "a number"}, got '${raw}'.`);
+    throw new Error(
+      `Input '${name}' must be ${integer ? "an integer" : "a number"}, got '${raw}'.`
+    );
   }
   if (min !== void 0 && value < min || max !== void 0 && value > max) {
-    throw new Error(`Input '${name}' must be between ${min ?? "-\u221E"} and ${max ?? "\u221E"}, got '${raw}'.`);
+    throw new Error(
+      `Input '${name}' must be between ${min ?? "-\u221E"} and ${max ?? "\u221E"}, got '${raw}'.`
+    );
   }
   return value;
 }
@@ -98956,11 +98960,11 @@ function requireListInput(name, command, getInput2) {
 function requireInput(name, command, getInput2) {
   return requireListInput(name, command, getInput2)[0];
 }
-function getReleaseAssetName(version3) {
-  const platform2 = { win32: "windows" }[process.platform] ?? process.platform;
-  const arch3 = { x64: "amd64" }[import_os5.default.arch()] ?? import_os5.default.arch();
-  const ext = process.platform === "win32" ? "zip" : "tar.gz";
-  return `${BINARY_NAME}_${version3.replace(/^v/, "")}_${platform2}_${arch3}.${ext}`;
+function getReleaseAssetName(version3, platform2 = process.platform, arch3 = import_os5.default.arch()) {
+  const ext = platform2 === "win32" ? "zip" : "tar.gz";
+  const goos = { win32: "windows" }[platform2] ?? platform2;
+  const goarch = { x64: "amd64" }[arch3] ?? arch3;
+  return `${BINARY_NAME}_${version3.replace(/^v/, "")}_${goos}_${goarch}.${ext}`;
 }
 async function downloadAIBoMGen(version3) {
   const url2 = `https://github.com/idlab-discover/aibomgen-cli/releases/download/${version3}/${getReleaseAssetName(version3)}`;
@@ -98970,7 +98974,9 @@ async function downloadAIBoMGen(version3) {
   if (expectedSha256) {
     const hash = (0, import_crypto.createHash)("sha256").update(fs9.readFileSync(downloadPath)).digest("hex");
     if (hash !== expectedSha256) {
-      throw new Error(`SHA256 mismatch for downloaded aibomgen-cli archive. Expected ${expectedSha256}, got ${hash}.`);
+      throw new Error(
+        `SHA256 mismatch for downloaded aibomgen-cli archive. Expected ${expectedSha256}, got ${hash}.`
+      );
     }
   }
   const extractedDir = process.platform === "win32" ? await extractZip(downloadPath) : await extractTar(downloadPath);
@@ -99007,19 +99013,29 @@ function buildCommandArgs(command, getInput2 = actionInput, setSecret2 = actionS
     setSecret2(hfToken);
   }
   const env = hfToken ? { HF_TOKEN: hfToken } : {};
-  const globalArgs = ["--no-input", ...LOG_LEVEL_ARGS[logLevel], ...configFile ? ["--config", configFile] : []];
+  const globalArgs = [
+    "--no-input",
+    ...LOG_LEVEL_ARGS[logLevel],
+    ...configFile ? ["--config", configFile] : []
+  ];
   const specArgs = specVersion ? ["--spec", specVersion] : [];
   const timeoutArgs = hfTimeout > 0 ? ["--hf-timeout", String(hfTimeout)] : [];
   const run = (...argsList) => argsList.map((args) => [...globalArgs, ...args]);
   switch (command) {
     case "scan":
     case "generate": {
-      const target = command === "scan" ? ["scan", "--input", getInput2("scan-input").trim() || "."] : [
+      const hfMode = parseEnumInput("hf-mode", HF_MODES, "online", getInput2);
+      const target = command === "scan" ? [
+        "scan",
+        ...hfMode === "dummy" ? [] : ["--input", getInput2("scan-input").trim() || "."]
+      ] : [
         "generate",
-        ...requireListInput("generate-model-ids", command, getInput2).flatMap((id) => ["--model-id", id])
+        ...requireListInput("generate-model-ids", command, getInput2).flatMap((id) => [
+          "--model-id",
+          id
+        ])
       ];
       const format = parseEnumInput("format", FORMATS, "json", getInput2);
-      const hfMode = parseEnumInput("hf-mode", HF_MODES, "online", getInput2);
       const noSecurityScan = parseBooleanInput("no-security-scan", false, getInput2);
       return {
         argsList: run([
@@ -99054,7 +99070,11 @@ function buildCommandArgs(command, getInput2 = actionInput, setSecret2 = actionS
     }
     case "completeness":
       return {
-        argsList: run(["completeness", "--input", requireInput("completeness-input", command, getInput2)]),
+        argsList: run([
+          "completeness",
+          "--input",
+          requireInput("completeness-input", command, getInput2)
+        ]),
         env,
         outputFiles: []
       };
@@ -99063,7 +99083,9 @@ function buildCommandArgs(command, getInput2 = actionInput, setSecret2 = actionS
       const enrich = parseBooleanInput("vuln-scan-enrich", false, getInput2);
       const flags = enrich ? ["--enrich", "--yes", ...specArgs] : [];
       return {
-        argsList: run(...inputFiles.map((f) => ["vuln-scan", "--input", f, ...flags, ...timeoutArgs])),
+        argsList: run(
+          ...inputFiles.map((f) => ["vuln-scan", "--input", f, ...flags, ...timeoutArgs])
+        ),
         env,
         outputFiles: enrich ? inputFiles : []
       };
@@ -99105,8 +99127,10 @@ async function runCliCommand(command) {
       })
     );
     if (exitCode !== 0) {
-      throw new Error(`aibomgen-cli ${command} failed with exit code ${exitCode}.
-${stderr.join("").slice(-4e3)}`);
+      throw new Error(
+        `aibomgen-cli ${command} failed with exit code ${exitCode}.
+${stderr.join("").slice(-4e3)}`
+      );
     }
   }
   if (!build.outputSuffix) {
@@ -99121,7 +99145,11 @@ async function uploadAIBomArtifact(command, filePaths) {
   if (!parseBooleanInput("upload-artifact", true, actionInput)) {
     return;
   }
-  const retention = parseNumberInput("upload-artifact-retention", actionInput, { min: 0, max: 90, integer: true });
+  const retention = parseNumberInput("upload-artifact-retention", actionInput, {
+    min: 0,
+    max: 90,
+    integer: true
+  });
   const client2 = getClient2(context2.repo, getInput("github-token"));
   info(dashWrap("Uploading workflow artifact"));
   filePaths.forEach((f) => info(f));

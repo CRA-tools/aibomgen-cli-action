@@ -25,6 +25,15 @@ describe("AIBoMGen Action command argument builder", () => {
     assert.deepEqual(result.env, {});
   });
 
+  it("omits --input for an offline dummy scan, which the CLI refuses with a directory", () => {
+    inputMap["scan-input"] = "./repo";
+    inputMap["hf-mode"] = "dummy";
+
+    assert.deepEqual(build("scan").argsList, [
+      ["--no-input", "scan", "--format", "json", "--hf-mode", "dummy"],
+    ]);
+  });
+
   it("rejects the removed auto format", () => {
     inputMap.format = "auto";
     assert.throws(() => build("scan"), /format.*json, xml/i);
@@ -179,5 +188,50 @@ describe("AIBoMGen Action helpers", () => {
       __test.getReleaseAssetName("v0.3.0"),
       /^aibomgen-cli_0\.3\.0_\w+_\w+\.(tar\.gz|zip)$/,
     );
+  });
+});
+
+describe("AIBoMGen Action input parsing", () => {
+  beforeEach(() => {
+    inputMap = {};
+  });
+
+  it("splits list inputs on commas and newlines, trims and deduplicates", () => {
+    inputMap.list = " a.json, b.json\n\na.json ,\nc.json ";
+    assert.deepEqual(__test.parseListInput("list", getInput), ["a.json", "b.json", "c.json"]);
+    assert.deepEqual(__test.parseListInput("missing", getInput), []);
+  });
+
+  it("requires a non-empty list and names the input and command", () => {
+    inputMap.list = " , \n";
+    assert.throws(
+      () => __test.requireListInput("list", "merge", getInput),
+      /'list' is required when command=merge/,
+    );
+    inputMap.list = "x";
+    assert.deepEqual(__test.requireListInput("list", "merge", getInput), ["x"]);
+  });
+
+  it("names release assets per platform and architecture", () => {
+    const cases: [string, string, string][] = [
+      ["linux", "x64", "aibomgen-cli_0.3.0_linux_amd64.tar.gz"],
+      ["linux", "arm64", "aibomgen-cli_0.3.0_linux_arm64.tar.gz"],
+      ["darwin", "x64", "aibomgen-cli_0.3.0_darwin_amd64.tar.gz"],
+      ["darwin", "arm64", "aibomgen-cli_0.3.0_darwin_arm64.tar.gz"],
+      ["win32", "x64", "aibomgen-cli_0.3.0_windows_amd64.zip"],
+      ["win32", "arm64", "aibomgen-cli_0.3.0_windows_arm64.zip"],
+    ];
+    for (const [platform, arch, expected] of cases) {
+      assert.equal(__test.getReleaseAssetName("v0.3.0", platform, arch), expected);
+    }
+  });
+
+  it("passes shell metacharacters through as single literal arguments", () => {
+    const evil = "$(touch pwned); rm -rf / `id` | cat > x";
+    inputMap["scan-input"] = evil;
+    inputMap["validate-input"] = evil;
+
+    assert.deepEqual(build("scan").argsList[0].slice(1, 4), ["scan", "--input", evil]);
+    assert.deepEqual(build("validate").argsList, [["--no-input", "validate", "--input", evil]]);
   });
 });
