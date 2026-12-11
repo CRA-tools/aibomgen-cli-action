@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # A dependency update also needs dist/ rebuilt: run `npm run package` on the branch (CONTRIBUTING.md).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Let new releases age a week before proposing them (supply-chain hygiene).
+    cooldown:
+      default-days: 7
+    # typescript-eslint supports TypeScript <6.1 only; remove once it supports 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+    groups:
+      production:
+        dependency-type: production
+      development:
+        dependency-type: development
+
+  # Keeps the SHA-pinned actions in .github/workflows up to date.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"

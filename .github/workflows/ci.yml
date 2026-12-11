@@ -1,4 +1,4 @@
-name: Tests
+name: CI
 
 on:
   push:
@@ -16,21 +16,37 @@ concurrency:
 
 jobs:
   test:
+    name: Lint, test and package
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      - run: npm ci
-      - run: npm run build
-      - run: npm run format-check
-      - run: npm run lint
+      # Install scripts are off (.npmrc).
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify npm registry signatures
+        run: npm audit signatures
+
+      - name: Type check
+        run: npm run build
+
+      - name: Check formatting
+        run: npm run format-check
+
+      - name: Lint
+        run: npm run lint
+
       - name: Tests with coverage
         shell: bash # pipefail, so failing tests fail the step
         run: npm run test:coverage | tee test-output.txt
@@ -42,7 +58,9 @@ jobs:
             sed -n '/start of coverage report/,/end of coverage report/p' test-output.txt | sed 's/^ℹ //'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - run: npm run package
+
+      - name: Package
+        run: npm run package
 
       - name: Ensure dist is up to date
         run: |
@@ -50,10 +68,13 @@ jobs:
           (echo "ERROR: dist/ is out of date. Run 'npm run package' and commit the result." && exit 1)
 
   smoke-action:
+    name: Smoke test the bundled action
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: test
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -104,3 +125,37 @@ jobs:
         with:
           command: completeness
           completeness-input: ${{ steps.scan.outputs.written-files }}
+
+  zizmor:
+    name: Workflow security lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      security-events: write # upload zizmor findings to code scanning
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+
+  # Stable required status check name. Branch rules require this "build" gate.
+  build-status:
+    name: build
+    if: ${{ always() }}
+    needs: [test, smoke-action, zizmor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then
+              echo "a required job finished with: $r"; exit 1
+            fi
+          done

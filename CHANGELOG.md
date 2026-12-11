@@ -17,10 +17,13 @@ All notable changes to this project are documented here. The format follows [Kee
 - Security policy, maintainers, contributing guide, code of conduct, issue and pull request templates, and this changelog.
 - Tests for download verification, input parsing, release asset naming per platform, argument handling, and artifact and release uploads; a coverage floor in CI.
 - CI smoke test of the bundled action: signature-verified download, rejection of a wrong `aibomgen-sha256`, and an offline `scan`, `validate` and `completeness` run.
+- CodeQL, dependency review, zizmor, OpenSSF Scorecard and Dependabot.
+- Signed releases with a packaged action, a CycloneDX SBOM, a cosign signature and build provenance.
 
 ### Changed
 
 - The licence in `package.json` is now `AGPL-3.0-only`, matching `LICENSE`.
+- npm install scripts are disabled (`.npmrc`).
 
 ## [1.0.0]
 
