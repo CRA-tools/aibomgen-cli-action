@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+- The downloaded aibomgen-cli archive is now verified by default. The action checks the Sigstore signature on the release's `checksums.txt`, which must come from aibomgen-cli's release workflow for the requested tag, and checks that the archive's SHA-256 matches its entry. Any failure stops the action. `aibomgen-sha256` is now an additional pin, and the only way to use a release from before signing (v0.2.1 and older).
+
 ### Fixed
 
 - `hf-mode: dummy` works with `command: scan`. The action no longer passes `--input`, which the CLI refuses in dummy mode, and the CLI writes its built-in offline AIBOM.
@@ -11,8 +15,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Security policy, maintainers, contributing guide, code of conduct, issue and pull request templates, and this changelog.
-- Tests for input parsing, release asset naming per platform, argument handling, and artifact and release uploads; a coverage floor in CI.
-- CI smoke test of the bundled action: an offline `scan`, `validate` and `completeness` run.
+- Tests for download verification, input parsing, release asset naming per platform, argument handling, and artifact and release uploads; a coverage floor in CI.
+- CI smoke test of the bundled action: signature-verified download, rejection of a wrong `aibomgen-sha256`, and an offline `scan`, `validate` and `completeness` run.
 
 ### Changed
 

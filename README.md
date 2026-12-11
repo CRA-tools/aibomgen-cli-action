@@ -43,6 +43,10 @@ The examples use the `@v1` tag, which moves to each new `v1.x.y` release. To har
 
 Dependabot (`package-ecosystem: github-actions`) keeps SHA pins up to date and reads the version from the comment.
 
+### Verified CLI download
+
+The action downloads aibomgen-cli from its GitHub release and verifies it before running it. The release's `checksums.txt` must carry a Sigstore signature from aibomgen-cli's own release workflow for that tag, and must list the archive's SHA-256. If any check fails, the action fails. Sigstore's trust root is fetched from `tuf-repo-cdn.sigstore.dev`, so runners with restricted egress need to allow it. `aibomgen-sha256` adds a pin of your own; releases from before signing (v0.2.1 and older) can only be used with it.
+
 ### Reference pipeline
 
 [.github/workflows/reference-pipeline.yml](.github/workflows/reference-pipeline.yml) is the DevSecOps pipeline from Fig. 1 of the AIBoMGen CLI paper. It runs on every push to this repository against the fake product in [examples/reference-product](examples/reference-product), so it also tests the action:
@@ -188,7 +192,7 @@ npm run test:coverage
 ### Notes
 
 - The default CLI version is `v0.3.0` (`aibomgen-version`).
-- `aibomgen-sha256` verifies the downloaded release archive.
+- The downloaded CLI is signature-verified (see [Verified CLI download](#verified-cli-download)); `aibomgen-sha256` is an additional pin.
 - `hf-mode: dummy` runs `scan` offline: it ignores `scan-input` and writes the CLI's built-in dummy AIBOM, which is useful to test a workflow.
 - `hf-token` is passed to the CLI as the `HF_TOKEN` environment variable and masked in logs.
 

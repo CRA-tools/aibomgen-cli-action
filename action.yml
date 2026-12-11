@@ -108,12 +108,15 @@ inputs:
 
   aibomgen-version:
     required: false
-    description: "aibomgen-cli release to use (for example v0.3.0)"
+    description: "aibomgen-cli release tag to download and verify (for example v0.3.0)"
     default: "v0.3.0"
 
   aibomgen-sha256:
     required: false
-    description: "Optional SHA256 checksum for downloaded release archive"
+    description: >
+      Optional additional SHA256 pin for the downloaded release archive. The archive is always verified
+      against the release's Sigstore-signed checksums.txt; this pin is checked as well, and is the only way
+      to use a release from before signing (v0.2.1 and older).
 
   github-token:
     description: "GitHub token used for uploading artifacts and release assets"
