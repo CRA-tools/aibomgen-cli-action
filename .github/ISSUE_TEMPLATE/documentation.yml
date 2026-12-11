@@ -1,0 +1,53 @@
+name: Documentation Issue
+description: Report missing, incorrect, or unclear documentation, including the README, docs/ folder or action.yml input descriptions.
+labels: ["documentation"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Documentation area
+      options:
+        - README
+        - docs/ folder (requirements, architecture, API, testing, releasing)
+        - action.yml input or output descriptions
+        - Reference pipeline workflows
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: File or URL
+      description: Link to the specific file, section, or page that has the issue.
+      placeholder: "e.g. docs/api.md, README.md#usage"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Issue kind
+      options:
+        - Incorrect information
+        - Missing information
+        - Outdated information
+        - Unclear or confusing
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What is wrong or missing
+      description: Describe the specific gap or error. Quote the problematic text if applicable.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement
+      description: What should the documentation say instead, or what should be added?
+    validations:
+      required: false

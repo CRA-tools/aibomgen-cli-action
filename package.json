@@ -30,8 +30,8 @@
     "ai",
     "machine-learning"
   ],
-  "author": "IDLab Discover",
-  "license": "Apache-2.0",
+  "author": "Wiebe Vandendriessche (IDLab, Ghent University - imec)",
+  "license": "AGPL-3.0-only",
   "bugs": {
     "url": "https://github.com/CRA-tools/aibomgen-cli-action/issues"
   },
