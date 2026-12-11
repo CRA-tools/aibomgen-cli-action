@@ -7,6 +7,17 @@
 
 A GitHub Action wrapper for [aibomgen-cli](https://github.com/idlab-discover/aibomgen-cli) that supports the non-interactive CI workflows for generating, validating, enriching, and merging AIBOM data.
 
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/requirements.md](docs/requirements.md) | Functional and non-functional requirements, mapped to the CLI and to tests |
+| [docs/architecture.md](docs/architecture.md) | Components, trust boundaries, why `dist/` is committed, the reference pipeline |
+| [docs/api.md](docs/api.md) | Every input and output, the CLI flag it maps to, and where files are uploaded |
+| [docs/testing.md](docs/testing.md) | Test layers, quality and supply-chain checks, coverage |
+| [docs/releasing.md](docs/releasing.md) | Cutting a release and verifying its signature, SBOM and provenance |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md) | How to contribute, report a vulnerability, and what changed |
+
 ## AIBoMGen Ecosystem
 
 This repository is part of the broader AIBoMGen ecosystem for generating, analyzing, and validating AI/ML Bills of Materials (AIBOMs).
@@ -31,7 +42,7 @@ The action is command-based. Each `command` runs one [aibomgen-cli](https://gith
 - `merge`: merge AIBOMs into an SBOM from any generator
 - `download`: only install the CLI and output its path as `cmd`
 
-All inputs and their defaults are listed in [action.yml](./action.yml).
+All inputs and their defaults are listed in [action.yml](./action.yml) and explained in [docs/api.md](docs/api.md).
 
 ### Pin by commit SHA
 

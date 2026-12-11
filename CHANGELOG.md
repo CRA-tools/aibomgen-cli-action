@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Security policy, maintainers, contributing guide, code of conduct, issue and pull request templates, and this changelog.
+- Requirements, architecture, API, testing and release documentation in `docs/`.
 - Tests for download verification, input parsing, release asset naming per platform, argument handling, and artifact and release uploads; a coverage floor in CI.
 - CI smoke test of the bundled action: signature-verified download, rejection of a wrong `aibomgen-sha256`, and an offline `scan`, `validate` and `completeness` run.
 - CodeQL, dependency review, zizmor, OpenSSF Scorecard and Dependabot.
