@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { beforeEach, describe, it } from "node:test";
 import { __test } from "../src/github/AIBoMGenGithubAction";
@@ -233,5 +234,96 @@ describe("AIBoMGen Action input parsing", () => {
 
     assert.deepEqual(build("scan").argsList[0].slice(1, 4), ["scan", "--input", evil]);
     assert.deepEqual(build("validate").argsList, [["--no-input", "validate", "--input", evil]]);
+  });
+});
+
+describe("aibomgen-cli download verification", () => {
+  const ASSET = "aibomgen-cli_0.3.0_linux_amd64.tar.gz";
+  const archive = Buffer.from("archive bytes");
+  const sha = createHash("sha256").update(archive).digest("hex");
+  const checksums = Buffer.from(`${"a".repeat(64)}  other.zip\n${sha}  ${ASSET}\n`);
+  const bundle = Buffer.from(
+    JSON.stringify({ mediaType: "application/vnd.dev.sigstore.bundle.v0.3+json" }),
+  );
+  const files = (f: Record<string, Buffer | undefined>) => async (name: string) => f[name];
+  const release = files({ "checksums.txt": checksums, "checksums.txt.sigstore.json": bundle });
+  const verified: { data: Buffer; options: unknown }[] = [];
+  const okSig = async (_b: unknown, data: Buffer, options: unknown) =>
+    verified.push({ data, options });
+  const verify = (
+    opts: { archive?: Buffer; pin?: string; fetch?: typeof release; sig?: typeof okSig } = {},
+  ) =>
+    __test.verifyArchive(
+      "v0.3.0",
+      ASSET,
+      opts.archive ?? archive,
+      opts.pin ?? "",
+      opts.fetch ?? release,
+      opts.sig ?? okSig,
+    );
+
+  beforeEach(() => {
+    verified.length = 0;
+  });
+
+  it("verifies the signature over checksums.txt for this tag's release workflow", async () => {
+    await verify();
+    assert.equal(verified.length, 1);
+    assert.equal(verified[0].data, checksums);
+    assert.deepEqual(verified[0].options, {
+      certificateIdentityURI:
+        "https://github.com/idlab-discover/aibomgen-cli/.github/workflows/release.yml@refs/tags/v0.3.0",
+      certificateIssuer: "https://token.actions.githubusercontent.com",
+    });
+  });
+
+  it("fails when the archive does not match the signed checksum", async () => {
+    await assert.rejects(
+      verify({ archive: Buffer.from("tampered") }),
+      /v0\.3\.0: SHA256 of .* does not match the signed checksums\.txt/,
+    );
+  });
+
+  it("fails when checksums.txt has no entry for the archive", async () => {
+    const fetch = files({
+      "checksums.txt": Buffer.from(`${sha}  other.tar.gz\n`),
+      "checksums.txt.sigstore.json": bundle,
+    });
+    await assert.rejects(
+      verify({ fetch }),
+      /checksums\.txt has no entry for aibomgen-cli_0\.3\.0_linux_amd64/,
+    );
+  });
+
+  it("fails when the signature does not verify", async () => {
+    const sig = async () => {
+      throw new Error("certificate identity mismatch");
+    };
+    await assert.rejects(
+      verify({ sig }),
+      /v0\.3\.0: signature verification of checksums\.txt failed: certificate identity mismatch/,
+    );
+  });
+
+  it("fails with a clear message when the release has no bundle", async () => {
+    await assert.rejects(
+      verify({ fetch: files({ "checksums.txt": checksums }) }),
+      /no checksums\.txt\.sigstore\.json.*set aibomgen-sha256/,
+    );
+  });
+
+  it("checks an aibomgen-sha256 pin in addition to the signature", async () => {
+    await verify({ pin: sha.toUpperCase() });
+    assert.equal(verified.length, 1);
+    await assert.rejects(verify({ pin: "0".repeat(64) }), /does not match aibomgen-sha256/);
+  });
+
+  it("accepts an unsigned release only with a matching aibomgen-sha256 pin", async () => {
+    await verify({ pin: sha, fetch: files({}) });
+    assert.equal(verified.length, 0);
+    await assert.rejects(
+      verify({ pin: "0".repeat(64), fetch: files({}) }),
+      /does not match aibomgen-sha256/,
+    );
   });
 });

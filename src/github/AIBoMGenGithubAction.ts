@@ -7,6 +7,8 @@ import { createHash } from "crypto";
 import * as fs from "fs";
 import os from "os";
 import path from "path";
+import type { Bundle, VerifyOptions } from "sigstore";
+import * as sigstore from "sigstore";
 import {
   AIBoMGenCommand,
   AIBoMGenFormat,
@@ -18,6 +20,7 @@ import { dashWrap, debugLog, getClient } from "./GithubClient";
 import { stringify } from "./Util";
 
 const BINARY_NAME = "aibomgen-cli";
+const CHECKSUMS = "checksums.txt";
 const exeSuffix = process.platform === "win32" ? ".exe" : "";
 // aibomgen-cli's default output directory for scan and generate.
 const OUTPUT_DIR = "dist";
@@ -146,20 +149,100 @@ function getReleaseAssetName(
   return `${BINARY_NAME}_${version.replace(/^v/, "")}_${goos}_${goarch}.${ext}`;
 }
 
-async function downloadAIBoMGen(version: string): Promise<string> {
-  const url = `https://github.com/idlab-discover/aibomgen-cli/releases/download/${version}/${getReleaseAssetName(version)}`;
-  core.info(`Downloading aibomgen-cli from ${url}`);
-  const downloadPath = await cache.downloadTool(url);
+type FetchReleaseFile = (fileName: string) => Promise<Buffer | undefined>;
+type VerifyBundle = (bundle: Bundle, data: Buffer, options: VerifyOptions) => Promise<unknown>;
 
-  const expectedSha256 = core.getInput("aibomgen-sha256").trim().toLowerCase();
-  if (expectedSha256) {
-    const hash = createHash("sha256").update(fs.readFileSync(downloadPath)).digest("hex");
-    if (hash !== expectedSha256) {
-      throw new Error(
-        `SHA256 mismatch for downloaded aibomgen-cli archive. Expected ${expectedSha256}, got ${hash}.`,
-      );
-    }
+/**
+ * Fails unless checksums.txt is signed by aibomgen-cli's release workflow for this tag and lists
+ * the archive's SHA-256. An aibomgen-sha256 pin is checked too, and is the only way to use a
+ * release from before signing.
+ */
+async function verifyArchive(
+  version: string,
+  assetName: string,
+  archive: Buffer,
+  pinnedSha256: string,
+  fetchReleaseFile: FetchReleaseFile,
+  verifyBundle: VerifyBundle = sigstore.verify,
+): Promise<void> {
+  const fail = (step: string) => new Error(`aibomgen-cli ${version}: ${step}`);
+  const actual = createHash("sha256").update(archive).digest("hex");
+  const pinned = pinnedSha256.trim().toLowerCase();
+  if (pinned && pinned !== actual) {
+    throw fail(
+      `SHA256 of ${assetName} does not match aibomgen-sha256. Expected ${pinned}, got ${actual}.`,
+    );
   }
+
+  const [checksums, bundle] = await Promise.all([
+    fetchReleaseFile(CHECKSUMS),
+    fetchReleaseFile(`${CHECKSUMS}.sigstore.json`),
+  ]);
+  if (!checksums || !bundle) {
+    const missing = !checksums ? CHECKSUMS : `${CHECKSUMS}.sigstore.json`;
+    if (pinned) {
+      core.warning(`aibomgen-cli ${version} has no ${missing}; relying on aibomgen-sha256 only.`);
+      return;
+    }
+    throw fail(
+      `the release has no ${missing}, so the download cannot be signature-verified. ` +
+        `For a release from before signing, set aibomgen-sha256 to the archive's SHA256.`,
+    );
+  }
+
+  try {
+    await verifyBundle(JSON.parse(bundle.toString()), checksums, {
+      certificateIdentityURI: `https://github.com/idlab-discover/aibomgen-cli/.github/workflows/release.yml@refs/tags/${version}`,
+      certificateIssuer: "https://token.actions.githubusercontent.com",
+    });
+  } catch (e) {
+    throw fail(
+      `signature verification of ${CHECKSUMS} failed: ${e instanceof Error ? e.message : stringify(e)}`,
+    );
+  }
+
+  // sha256sum lines: "<hash>  <name>", or "<hash> *<name>" in binary mode.
+  const entry = checksums
+    .toString()
+    .split("\n")
+    .map((line) => line.trim().split(/\s+\*?/))
+    .find(([, name]) => name === assetName);
+  if (!entry) {
+    throw fail(`${CHECKSUMS} has no entry for ${assetName}.`);
+  }
+  if (entry[0].toLowerCase() !== actual) {
+    throw fail(
+      `SHA256 of ${assetName} does not match the signed ${CHECKSUMS}. Expected ${entry[0]}, got ${actual}.`,
+    );
+  }
+  core.info(
+    `Verified ${assetName}: ${CHECKSUMS} is signed by the aibomgen-cli ${version} release workflow.`,
+  );
+}
+
+async function downloadAIBoMGen(version: string): Promise<string> {
+  const assetName = getReleaseAssetName(version);
+  const baseUrl = `https://github.com/idlab-discover/aibomgen-cli/releases/download/${version}`;
+  core.info(`Downloading aibomgen-cli from ${baseUrl}/${assetName}`);
+  const downloadPath = await cache.downloadTool(`${baseUrl}/${assetName}`);
+
+  const fetchReleaseFile: FetchReleaseFile = async (fileName) => {
+    try {
+      return fs.readFileSync(await cache.downloadTool(`${baseUrl}/${fileName}`));
+    } catch (e) {
+      if (e instanceof cache.HTTPError && e.httpStatusCode === 404) {
+        return undefined;
+      }
+      throw e;
+    }
+  };
+  await verifyArchive(
+    version,
+    assetName,
+    fs.readFileSync(downloadPath),
+    core.getInput("aibomgen-sha256"),
+    fetchReleaseFile,
+  );
 
   const extractedDir =
     process.platform === "win32"
@@ -334,6 +417,7 @@ export const __test = {
   getReleaseAssetName,
   parseListInput,
   requireListInput,
+  verifyArchive,
 };
 
 async function runCliCommand(command: AIBoMGenCommand): Promise<string[]> {

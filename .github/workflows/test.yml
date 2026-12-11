@@ -57,7 +57,22 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Resolve CLI with local action
+      - name: Download with a wrong aibomgen-sha256 (expected to fail)
+        # Runs first: a version already in the tool cache is not downloaded or checked again.
+        id: tampered
+        continue-on-error: true
+        uses: ./
+        with:
+          command: download
+          aibomgen-sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+
+      - name: Check that the wrong checksum was rejected
+        if: steps.tampered.outcome != 'failure'
+        run: |
+          echo "::error::the action accepted an archive that does not match aibomgen-sha256"
+          exit 1
+
+      - name: Resolve CLI with local action (signature-verified)
         id: download
         uses: ./
         with:
