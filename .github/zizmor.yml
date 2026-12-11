@@ -1,0 +1,10 @@
+rules:
+  # `uses: $/` is GitHub's newer self-repository syntax, but actionlint (1.7.12) rejects it.
+  # The smoke and reference workflows test the checked-out action, which `./` loads.
+  # Switch once actionlint supports `$/`.
+  self-repository:
+    ignore:
+      - ci.yml
+      - reference-pipeline.yml
+      - reference-refresh.yml
+      - reference-security-gate.yml

@@ -1,0 +1,9 @@
+# This directory is a fake product that is never installed or run. Its
+# requirements.txt only gives the reference pipeline's Syft SBOM something to list.
+# The action has no Python dependencies, so every PyPI advisory here is demo data.
+# The action's own npm dependencies are not ignored.
+
+[[PackageOverrides]]
+ecosystem = "PyPI"
+vulnerability.ignore = true
+reason = "Only in the fake examples/reference-product, which is never installed"
