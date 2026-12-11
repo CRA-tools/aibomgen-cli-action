@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.0]
+
+Default CLI: aibomgen-cli v0.3.0. No inputs changed, but the CLI download is now verified and fails closed (see Security).
+
 ### Security
 
 - The downloaded aibomgen-cli archive is now verified by default. The action checks the Sigstore signature on the release's `checksums.txt`, which must come from aibomgen-cli's release workflow for the requested tag, and checks that the archive's SHA-256 matches its entry. Any failure stops the action. `aibomgen-sha256` is now an additional pin, and the only way to use a release from before signing (v0.2.1 and older).
@@ -52,5 +56,6 @@ First major release, built on [aibomgen-cli v0.3.0](https://github.com/idlab-dis
 - The `download-aibomgen` sub-action. Use `command: download`.
 - Building aibomgen-cli from a GitHub archive URL. `aibomgen-version` must be a release tag.
 
-[Unreleased]: https://github.com/CRA-tools/aibomgen-cli-action/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/CRA-tools/aibomgen-cli-action/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/CRA-tools/aibomgen-cli-action/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/CRA-tools/aibomgen-cli-action/releases/tag/v1.0.0

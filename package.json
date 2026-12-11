@@ -1,6 +1,6 @@
 {
   "name": "aibomgen-cli-action",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "GitHub Action for generating AI Bills of Materials (AIBOMs) with aibomgen-cli",
