@@ -40,7 +40,7 @@ Dependabot pull requests that update npm packages do not rebuild `dist/`. A main
 - The action mirrors aibomgen-cli. Do not add an input for an option the CLI lacks.
 - Every input in [`action.yml`](action.yml) must be documented in [`docs/api.md`](docs/api.md); a test checks this.
 - Update `README.md` and `docs/` when user-facing behaviour changes.
-- Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
+- Give the pull request a title that says what changed for users: it becomes a line in the release notes.
 
 ## Pull Request Checklist
 

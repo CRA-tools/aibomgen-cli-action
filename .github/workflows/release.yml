@@ -97,8 +97,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${TAG#v}"
-          awk -v v="${version%%-*}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ || /^\[[^]]+\]: / {f=0} f' CHANGELOG.md > notes.md
           prerelease=""
           case "$TAG" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$TAG" out/* --verify-tag --title "$TAG" --notes-file notes.md $prerelease
+          gh release create "$TAG" out/* --verify-tag --title "$TAG" --generate-notes $prerelease
