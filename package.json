@@ -1,6 +1,6 @@
 {
   "name": "aibomgen-cli-action",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "description": "GitHub Action for generating AI Bills of Materials (AIBOMs) with aibomgen-cli",
@@ -53,8 +53,8 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
+    "fast-check": "^4.11.0",
     "husky": "^9.1.7",
-    "npm-run-all": "^4.1.5",
     "prettier": "^3.10.2",
     "prettier-plugin-organize-imports": "^4.3.0",
     "pretty-quick": "^4.2.2",
@@ -64,5 +64,9 @@
   },
   "engines": {
     "node": ">=v24.0.0"
+  },
+  "overrides": {
+    "glob": "^14.0.9",
+    "minimatch": "^11.0.12"
   }
 }

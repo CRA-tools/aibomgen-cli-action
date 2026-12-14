@@ -59,7 +59,7 @@ Every CLI invocation starts with `--no-input`, so the CLI never waits for a prom
 
 | Input | Type | Default | Used by | Maps to |
 | --- | --- | --- | --- | --- |
-| `aibomgen-version` | release tag | `v0.3.0` | all | The [aibomgen-cli release](https://github.com/idlab-discover/aibomgen-cli/releases) to download. The archive is verified against the release's Sigstore-signed `checksums.txt`; see [architecture.md](architecture.md#cli-download-and-verification). |
+| `aibomgen-version` | release tag | `v0.3.1` | all | The [aibomgen-cli release](https://github.com/idlab-discover/aibomgen-cli/releases) to download. The archive is verified against the release's Sigstore-signed `checksums.txt`; see [architecture.md](architecture.md#cli-download-and-verification). |
 | `aibomgen-sha256` | hex SHA-256 | | all | An additional pin for the archive. Required for releases from before signing (v0.2.1 and older). |
 
 ### Uploads

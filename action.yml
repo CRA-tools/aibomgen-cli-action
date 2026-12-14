@@ -108,8 +108,8 @@ inputs:
 
   aibomgen-version:
     required: false
-    description: "aibomgen-cli release tag to download and verify (for example v0.3.0)"
-    default: "v0.3.0"
+    description: "aibomgen-cli release tag to download and verify (for example v0.3.1)"
+    default: "v0.3.1"
 
   aibomgen-sha256:
     required: false
