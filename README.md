@@ -1,12 +1,13 @@
 # AIBoMGen CLI: GitHub Action
 
-[![CI](https://github.com/CRA-tools/aibomgen-cli-action/actions/workflows/ci.yml/badge.svg)](https://github.com/CRA-tools/aibomgen-cli-action/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/CRA-tools/aibomgen-cli-action/ci.yml?branch=main&label=CI)](https://github.com/CRA-tools/aibomgen-cli-action/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/CRA-tools/aibomgen-cli-action/badge)](https://scorecard.dev/viewer/?uri=github.com/CRA-tools/aibomgen-cli-action)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18156/badge)](https://www.bestpractices.dev/projects/18156)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18156/baseline)](https://www.bestpractices.dev/projects/18156/baseline-1)
 [![SLSA 2](https://slsa.dev/images/gh-badge-level2.svg)](docs/releasing.md#verifying-a-release)
+[![Runtime](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FCRA-tools%2Faibomgen-cli-action%2Fmain%2Faction.yml&query=%24.runs.using&label=runtime&logo=githubactions)](action.yml)
 [![Release](https://img.shields.io/github/v/release/CRA-tools/aibomgen-cli-action)](https://github.com/CRA-tools/aibomgen-cli-action/releases/latest)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![License](https://img.shields.io/github/license/CRA-tools/aibomgen-cli-action)](LICENSE)
 
 A GitHub Action wrapper for [aibomgen-cli](https://github.com/idlab-discover/aibomgen-cli) that supports the non-interactive CI workflows for generating, validating, enriching, and merging AIBOM data.
 
