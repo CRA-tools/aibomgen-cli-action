@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/CRA-tools/aibomgen-cli-action/actions/workflows/ci.yml/badge.svg)](https://github.com/CRA-tools/aibomgen-cli-action/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/CRA-tools/aibomgen-cli-action/badge)](https://scorecard.dev/viewer/?uri=github.com/CRA-tools/aibomgen-cli-action)
+[![SLSA 2](https://slsa.dev/images/gh-badge-level2.svg)](docs/releasing.md#verifying-a-release)
 [![Release](https://img.shields.io/github/v/release/CRA-tools/aibomgen-cli-action)](https://github.com/CRA-tools/aibomgen-cli-action/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
@@ -202,7 +203,7 @@ npm run test:coverage
 
 ### Notes
 
-- The default CLI version is `v0.3.0` (`aibomgen-version`).
+- The default CLI version is `v0.3.1` (`aibomgen-version`).
 - The downloaded CLI is signature-verified (see [Verified CLI download](#verified-cli-download)); `aibomgen-sha256` is an additional pin.
 - `hf-mode: dummy` runs `scan` offline: it ignores `scan-input` and writes the CLI's built-in dummy AIBOM, which is useful to test a workflow.
 - `hf-token` is passed to the CLI as the `HF_TOKEN` environment variable and masked in logs.
